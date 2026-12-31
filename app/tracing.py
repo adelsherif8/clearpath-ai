@@ -36,7 +36,7 @@ def trace_run(case: dict, state: dict) -> str | None:
                 as_type = "generation" if step["node"] in _GEN_NODES else "span"
                 with lf.start_as_current_observation(
                     as_type=as_type, name=step["node"], input={"summary": step["summary"]},
-                    **({"model": os.getenv("CP_MODEL", "gpt-4o")} if as_type == "generation" else {}),
+                    **({"model": _reason_model()} if as_type == "generation" else {}),
                 ) as ob:
                     ob.update(output=step.get("detail"))
                     if as_type == "generation" and step.get("tokens"):
@@ -51,3 +51,8 @@ def trace_run(case: dict, state: dict) -> str | None:
         return url
     except Exception:
         return None  # never let tracing break a decision
+
+
+def _reason_model() -> str:
+    from app.llm import REASON_MODEL
+    return REASON_MODEL

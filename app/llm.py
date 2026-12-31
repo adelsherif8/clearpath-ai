@@ -1,6 +1,6 @@
-"""OpenAI wrapper (GPT-4o) with a deterministic MOCK fallback.
+"""OpenAI wrapper (GPT-6 Luna) with a deterministic MOCK fallback.
 
-If OPENAI_API_KEY is set we call real GPT-4o (structured JSON) and real
+If OPENAI_API_KEY is set we call real GPT-6 Luna (structured JSON) and real
 embeddings. Otherwise we degrade to a deterministic offline mode so the demo,
 the metrics run, and the graph all still work end to end. Token usage is
 returned so the metrics panel can compute real cost per decision.
@@ -19,14 +19,22 @@ import os
 import threading
 from datetime import date
 
-REASON_MODEL = os.getenv("CP_MODEL", "gpt-4o")
+def _current(name, new):
+    """OpenAI shuts the GPT-4o and GPT-4.1 families down on 14 January 2027; never call one, even if an old env var names it."""
+    return new if not name or name.startswith(("gpt-4o", "gpt-4.1", "gpt-4-", "tts-1")) else name
+
+
+# These models reason by default. Off keeps the demo fast and is what allows a temperature and tools.
+NO_REASONING = {"reasoning_effort": "none"}
+
+REASON_MODEL = _current(os.getenv("CP_MODEL"), "gpt-6-luna")
 EMBED_MODEL = os.getenv("CP_EMBED_MODEL", "text-embedding-3-small")
 MAX_OUTPUT_TOKENS = int(os.getenv("CP_MAX_OUTPUT_TOKENS", "700"))
 LLM_TIMEOUT_S = float(os.getenv("CP_LLM_TIMEOUT_S", "25"))
 
-# GPT-4o pricing (USD per token) — used for cost-per-decision metrics.
-PRICE_IN = 2.50 / 1_000_000
-PRICE_OUT = 10.00 / 1_000_000
+# GPT-6 Luna pricing (USD per token) — used for cost-per-decision metrics.
+PRICE_IN = 0.10 / 1_000_000
+PRICE_OUT = 0.50 / 1_000_000
 
 
 class BudgetExceeded(Exception):
@@ -100,7 +108,7 @@ def chat_json(system: str, user: str) -> tuple[dict, dict]:
         resp = _get_client().chat.completions.create(
             model=REASON_MODEL,
             temperature=0,
-            max_tokens=MAX_OUTPUT_TOKENS,
+            extra_body={**NO_REASONING, "max_completion_tokens": MAX_OUTPUT_TOKENS},
             response_format={"type": "json_object"},
             messages=[
                 {"role": "system", "content": system},
