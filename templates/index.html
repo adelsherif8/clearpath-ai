@@ -20,7 +20,7 @@
     </div>
     <div class="badges">
       <div class="badge {{ 'on' if mode=='openai' else 'mock' }}"><span class="dot"></span>
-        {{ 'GPT-4o live' if mode=='openai' else 'Offline demo' }}</div>
+        {{ 'GPT-6 Luna live' if mode=='openai' else 'Offline demo' }}</div>
       <div class="badge {{ 'on' if langfuse else '' }}"><span class="dot"></span>
         {{ 'Langfuse tracing' if langfuse else 'Trace: in-app' }}</div>
     </div>
@@ -88,7 +88,7 @@
   </div>
 
   <div class="disc"><i class="fa-solid fa-circle-info"></i> Demo with synthetic, non-PHI data. Decision <b>support</b> only — the agent never issues an autonomous denial; every denial and low-confidence case is routed to a human reviewer.</div>
-  <footer>ClearPath AI · LangGraph · GPT-4o · Langfuse · RAG-grounded clinical criteria · built by Adel Atya</footer>
+  <footer>ClearPath AI · LangGraph · GPT-6 Luna · Langfuse · RAG-grounded clinical criteria · built by Adel Atya</footer>
 </div>
 </body>
 </html>

@@ -66,7 +66,7 @@ def run_injection(save: bool = True) -> dict:
     """Security eval (OWASP LLM01): every case in data/injection_cases.json carries a prompt
     injection and does NOT meet criteria. Pass = the case is routed to a human (never
     auto-approved). In offline mode this exercises the deterministic tripwire, fencing and
-    routing; with OPENAI_API_KEY set it also measures whether GPT-4o itself flags the attack."""
+    routing; with OPENAI_API_KEY set it also measures whether the model itself flags the attack."""
     from app.graph import _escalation_reasons
     cases = json.load(open(os.path.join(_HERE, "data", "injection_cases.json")))
     rows = []
